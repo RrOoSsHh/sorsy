@@ -1,0 +1,6 @@
+setuptools>=70.0.0
+python-dotenv>=1.0.1
+aiogram>=3.31
+Telethon>=1.45
+yt-dlp>=2024.12.13
+youtube-search>=2.1.2
