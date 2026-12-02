@@ -681,11 +681,18 @@ class ControlBot:
             account = self.db.add_account(user_id, flow.label or "حساب", text)
             try:
                 await self.manager.prepare_login(account["account_id"])
-            except Exception:
+            except Exception as exc:
                 await self.manager.stop_account(account["account_id"])
                 self.db.delete_account(account["account_id"])
-                log.exception("could not request login code")
-                await message.answer("تعذر بدء تسجيل الدخول. راجع إعدادات Telegram API ثم حاول مرة أخرى.")
+                log.error(
+                    "could not start login for account %s (%s)",
+                    account["account_id"],
+                    type(exc).__name__,
+                )
+                await message.answer(
+                    f"تعذر بدء تسجيل الدخول ({type(exc).__name__}). "
+                    "راجع طرفية السيرفر لمعرفة الخطأ الكامل."
+                )
                 self.pending.pop(user_id, None)
                 return
             flow.stage = "code"

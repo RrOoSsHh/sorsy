@@ -57,9 +57,21 @@ class AccountManager:
             if await client.is_user_authorized():
                 await self._attach(account, client)
                 return
-            await client.send_code_request(account["phone"])
+            sent_code = await client.send_code_request(account["phone"])
+            delivery_type = getattr(sent_code, "type", None)
+            next_type = getattr(sent_code, "next_type", None)
+            log.info(
+                "Telegram login code request returned for account %s: "
+                "response=%s, delivery=%s, next_delivery=%s, timeout=%s",
+                account_id,
+                type(sent_code).__name__,
+                type(delivery_type).__name__ if delivery_type is not None else "none",
+                type(next_type).__name__ if next_type is not None else "none",
+                getattr(sent_code, "timeout", None),
+            )
             self._pending_auth[account_id] = client
         except Exception:
+            log.exception("account login preparation failed for account %s", account_id)
             await self._disconnect_client(client)
             raise
 
